@@ -1,28 +1,46 @@
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
- * Copy Vite `dist/` → `docs/` for GitHub Pages.
- * Rewrites the built HTML name from index.dev.html → index.html.
+ * Publish the Vite build to the repo ROOT so GitHub Pages
+ * (branch Onboarded, folder /) serves:
+ *   https://<user>.github.io/Onboarded/
+ *
+ * Source entry stays in index.dev.html for `npm run dev`.
  */
 const dist = 'dist';
-const docs = 'docs';
+const builtHtml = existsSync(join(dist, 'index.dev.html'))
+  ? join(dist, 'index.dev.html')
+  : join(dist, 'index.html');
 
-rmSync(docs, { recursive: true, force: true });
-mkdirSync(docs, { recursive: true });
-cpSync(dist, docs, { recursive: true });
-writeFileSync(join(docs, '.nojekyll'), '');
-
-// Vite emits docs/index.dev.html when that file is the build input — normalize to index.html
-const builtDev = join(docs, 'index.dev.html');
-const builtIndex = join(docs, 'index.html');
-try {
-  let html = readFileSync(builtDev, 'utf8');
-  // Ensure config.js loads before the module (vite may hoist the module tag)
-  writeFileSync(builtIndex, html);
-  rmSync(builtDev, { force: true });
-} catch {
-  // index.html already present
+if (!existsSync(builtHtml)) {
+  console.error('No built HTML in dist/. Run vite build first.');
+  process.exit(1);
 }
 
-console.log('Synced dist/ → docs/ for GitHub Pages');
+rmSync('assets', { recursive: true, force: true });
+cpSync(join(dist, 'assets'), 'assets', { recursive: true });
+
+for (const file of ['config.js', 'favicon.svg', 'icons.svg', '404.html', '.nojekyll']) {
+  const from = join(dist, file);
+  if (existsSync(from)) cpSync(from, file);
+}
+
+if (existsSync(join(dist, 'photos'))) {
+  rmSync('photos', { recursive: true, force: true });
+  cpSync(join(dist, 'photos'), 'photos', { recursive: true });
+}
+
+writeFileSync('index.html', readFileSync(builtHtml, 'utf8'));
+
+// Also keep docs/ updated (optional Pages "/docs" setting)
+rmSync('docs', { recursive: true, force: true });
+mkdirSync('docs', { recursive: true });
+cpSync(dist, 'docs', { recursive: true });
+writeFileSync(join('docs', '.nojekyll'), '');
+if (existsSync(join('docs', 'index.dev.html'))) {
+  writeFileSync(join('docs', 'index.html'), readFileSync(join('docs', 'index.dev.html'), 'utf8'));
+  rmSync(join('docs', 'index.dev.html'), { force: true });
+}
+
+console.log('Published build to repo root (and docs/) for GitHub Pages at /Onboarded/');

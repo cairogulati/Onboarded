@@ -13,15 +13,18 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { api } from '../api/client';
+import { api, prefetchScript } from '../api/client';
 import { cn } from '../utils/format';
 
 const NAV = [
-  { to: '/', label: 'Home', icon: Home, end: true },
-  { to: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-  { to: '/players', label: 'Players', icon: Users },
-  { to: '/games', label: 'Games', icon: Dices },
-  { to: '/rewards', label: 'Rewards', icon: Gift },
+  { to: '/', label: 'Home', icon: Home, end: true, prefetch: () => prefetchScript('dashboard') },
+  { to: '/leaderboard', label: 'Leaderboard', icon: Trophy, prefetch: () => prefetchScript('leaderboard') },
+  { to: '/players', label: 'Players', icon: Users, prefetch: () => prefetchScript('players') },
+  { to: '/games', label: 'Games', icon: Dices, prefetch: () => {
+    prefetchScript('games');
+    prefetchScript('settings');
+  }},
+  { to: '/rewards', label: 'Rewards', icon: Gift, prefetch: () => prefetchScript('rewards') },
 ];
 
 export function Layout() {
@@ -29,14 +32,18 @@ export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 border-b border-felt/20 bg-[#e8eef3]/72 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16 sm:px-6">
-          <Link to="/" className="group flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl felt-texture text-gold-soft ring-1 ring-white/15 transition group-hover:scale-[1.03]">
+    <div className="flex min-h-dvh min-h-screen w-full max-w-[100vw] flex-col overflow-x-clip">
+      <header className="sticky top-0 z-50 border-b border-felt/20 bg-[#e8eef3]/85 backdrop-blur-md supports-[backdrop-filter]:bg-[#e8eef3]/72">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
+          <Link
+            to="/"
+            className="group flex min-w-0 items-center gap-2.5"
+            onClick={() => setMobileOpen(false)}
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl felt-texture text-gold-soft ring-1 ring-white/15 transition group-hover:scale-[1.03]">
               <Dices className="h-5 w-5" />
             </span>
-            <span className="font-display text-base font-bold tracking-tight text-felt sm:text-lg">
+            <span className="truncate font-display text-base font-bold tracking-tight text-felt sm:text-lg">
               Board Game Club
             </span>
           </Link>
@@ -47,6 +54,8 @@ export function Layout() {
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                onMouseEnter={item.prefetch}
+                onFocus={item.prefetch}
                 className={({ isActive }) =>
                   cn(
                     'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition',
@@ -56,7 +65,7 @@ export function Layout() {
                   )
                 }
               >
-                <item.icon className="h-4 w-4" />
+                <item.icon className="h-4 w-4 shrink-0" />
                 {item.label}
               </NavLink>
             ))}
@@ -98,7 +107,7 @@ export function Layout() {
 
           <button
             type="button"
-            className="rounded-lg p-2 text-ink-soft hover:bg-mist md:hidden"
+            className="shrink-0 rounded-lg p-2 text-ink-soft hover:bg-mist md:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
           >
@@ -114,7 +123,10 @@ export function Layout() {
                   key={item.to}
                   to={item.to}
                   end={item.end}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => {
+                    item.prefetch?.();
+                    setMobileOpen(false);
+                  }}
                   className={({ isActive }) =>
                     cn(
                       'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium',
@@ -157,7 +169,7 @@ export function Layout() {
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <Outlet />
       </main>
 

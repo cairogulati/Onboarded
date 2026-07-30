@@ -1,0 +1,1 @@
+import{_ as e,a as t,i as n,o as r}from"./index.dev-C4Gt4Ysw.js";var i=e();function a({difficulty:e}){return(0,i.jsx)(`span`,{className:r(`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold tracking-wide uppercase`,n[e]||`bg-slate-100 text-slate-700`),children:t[e]||e})}export{a as t};

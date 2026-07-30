@@ -23,7 +23,7 @@ export function HomePage() {
           <Sparkles className="h-3.5 w-3.5" />
           {currentSeason?.name || 'Season'}
         </p>
-        <h1 className="max-w-xl font-display text-4xl font-extrabold leading-[0.98] tracking-tight text-white sm:text-5xl md:text-[3.5rem] lg:text-6xl">
+        <h1 className="max-w-xl font-display text-[clamp(1.75rem,6vw,3.75rem)] font-extrabold leading-[1.02] tracking-tight text-white">
           {settings.clubName}
         </h1>
         <p className="mt-5 max-w-md text-base leading-relaxed text-leaf/95 sm:text-lg">

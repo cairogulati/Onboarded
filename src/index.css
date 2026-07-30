@@ -81,17 +81,24 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
-    @apply m-0 min-h-screen font-sans text-ink antialiased;
+    @apply m-0 min-h-screen w-full max-w-[100vw] overflow-x-clip font-sans text-ink antialiased;
     background-color: #8fa3b0;
     background-image:
       radial-gradient(ellipse 90% 55% at 8% -5%, rgba(12, 31, 46, 0.35), transparent 55%),
       radial-gradient(ellipse 70% 45% at 95% 5%, rgba(198, 134, 42, 0.16), transparent 50%),
       radial-gradient(ellipse 55% 40% at 70% 100%, rgba(47, 143, 157, 0.18), transparent 50%),
       linear-gradient(160deg, #a8b8c4 0%, #8fa0ae 42%, #7d919f 100%);
-    background-attachment: fixed;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      background-attachment: fixed;
+    }
   }
 
   /* Soft hex “board” lattice */

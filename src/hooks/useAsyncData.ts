@@ -21,14 +21,17 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[] = []) 
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setError(null);
     (async () => {
-      setLoading(true);
-      setError(null);
       try {
         const result = await loader();
         if (!cancelled) setData(result);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Something went wrong');
+        if (!cancelled) {
+          setData(null);
+          setError(err instanceof Error ? err.message : 'Something went wrong');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -39,5 +42,8 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[] = []) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  return { data, loading, error, reload, setData };
+  // Keep showing previous data while a cached/fast reload is in flight
+  const showLoading = loading && !data;
+
+  return { data, loading: showLoading, error, reload, setData, refreshing: loading && !!data };
 }

@@ -16,8 +16,10 @@ import type {
   XpRedemption,
 } from '../types';
 import { mockApi } from './mockData';
+import { cacheGet, cacheGetStale, cacheInvalidateAll, cacheSet, makeCacheKey } from './cache';
 
 const TOKEN_KEY = 'bgc_admin_token';
+const inFlight = new Map<string, Promise<unknown>>();
 
 /** Read at call-time so `public/config.js` can finish loading first. */
 function getApiUrl(): string | undefined {
@@ -64,10 +66,11 @@ async function callScript<T>(action: string, payload: Record<string, unknown> = 
   if (!res.ok) throw new Error(`API error (${res.status})`);
   const json = (await res.json()) as ApiResponse<T>;
   if (!json.ok) throw new Error(json.error || 'Request failed');
+  cacheInvalidateAll();
   return json.data as T;
 }
 
-async function getScript<T>(action: string, params: Record<string, string> = {}): Promise<T> {
+async function fetchScriptFresh<T>(action: string, params: Record<string, string> = {}): Promise<T> {
   const API_URL = getApiUrl();
   if (!API_URL) throw new Error('Apps Script URL not configured. Set it in public/config.js');
   const url = new URL(API_URL);
@@ -79,6 +82,39 @@ async function getScript<T>(action: string, params: Record<string, string> = {})
   const json = (await res.json()) as ApiResponse<T>;
   if (!json.ok) throw new Error(json.error || 'Request failed');
   return json.data as T;
+}
+
+async function getScript<T>(action: string, params: Record<string, string> = {}): Promise<T> {
+  const key = makeCacheKey(action, params);
+  const hit = cacheGet<T>(key);
+  if (hit !== undefined) return hit;
+
+  const existing = inFlight.get(key) as Promise<T> | undefined;
+  if (existing) return existing;
+
+  const request = fetchScriptFresh<T>(action, params)
+    .then((data) => {
+      cacheSet(key, data);
+      return data;
+    })
+    .finally(() => {
+      inFlight.delete(key);
+    });
+
+  inFlight.set(key, request);
+  return request;
+}
+
+/** Prefetch a read into cache (nav hover / idle). */
+export function prefetchScript(action: string, params: Record<string, string> = {}) {
+  if (useMock()) return;
+  const key = makeCacheKey(action, params);
+  if (cacheGet(key) !== undefined) return;
+  void getScript(action, params).catch(() => undefined);
+}
+
+export function peekCachedScript<T>(action: string, params: Record<string, string> = {}) {
+  return cacheGetStale<T>(makeCacheKey(action, params));
 }
 
 export const api = {
@@ -164,6 +200,7 @@ export const api = {
 
   logout() {
     setAdminToken(null);
+    cacheInvalidateAll();
   },
 
   async addPlayer(name: string, email?: string) {

@@ -129,19 +129,19 @@ export function HeroBackdrop({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <section className="banner-shell relative -mx-4 overflow-hidden text-cream sm:-mx-6 animate-fade-up">
+      <section className="banner-shell relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden text-cream animate-fade-up">
         <div className="absolute inset-0 felt-texture" />
         <div
-          className="pointer-events-none absolute -left-24 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-felt-bright/15 blur-3xl"
+          className="pointer-events-none absolute -left-24 top-1/2 hidden h-72 w-72 -translate-y-1/2 rounded-full bg-felt-bright/15 blur-3xl sm:block"
           aria-hidden
         />
         <div
-          className="pointer-events-none absolute left-1/3 top-0 h-40 w-40 -translate-y-1/2 rounded-full bg-gold/20 blur-3xl"
+          className="pointer-events-none absolute left-1/3 top-0 hidden h-40 w-40 -translate-y-1/2 rounded-full bg-gold/20 blur-3xl sm:block"
           aria-hidden
         />
 
-        <div className="relative grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-stretch">
-          <div className="relative z-10 px-6 py-12 sm:px-10 sm:py-16 md:py-20 lg:py-24">
+        <div className="relative mx-auto grid w-full max-w-6xl lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-stretch">
+          <div className="relative z-10 px-4 py-10 sm:px-6 sm:py-16 md:py-20 lg:px-6 lg:py-24">
             {children}
           </div>
 

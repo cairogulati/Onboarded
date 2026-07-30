@@ -6,13 +6,14 @@ import { fileURLToPath } from 'node:url'
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url))
 
-// https://vite.dev/config/
+// Repo Pages URL: https://cairogulati.github.io/Onboarded/
+const PAGES_BASE = '/Onboarded/'
+
 export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     tailwindcss(),
     {
-      // Local dev: serve the Vite entry, not the GitHub Pages redirect.
       name: 'dev-entry',
       configureServer(server) {
         server.middlewares.use((req, _res, next) => {
@@ -24,13 +25,10 @@ export default defineConfig(({ command }) => ({
       },
     },
   ],
-  // Relative paths so the app works under /Onboarded/docs/ after the root redirect.
-  base: './',
+  base: command === 'serve' ? '/' : PAGES_BASE,
   build: {
     rollupOptions: {
       input: path.resolve(rootDir, 'index.dev.html'),
     },
   },
-  // Silence unused when command is only used for clarity in comments
-  ...(command === 'serve' ? {} : {}),
 }))
