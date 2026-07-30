@@ -89,15 +89,14 @@ Then rebuild and redeploy the site.
 
 ## Deploy to GitHub Pages (first time)
 
-The live site is the pre-built **`docs/`** folder (created by `npm run build`). Upload the **whole project** to GitHub, then point Pages at that folder:
+1. Run `npm run build` locally (refreshes the `docs/` folder).
+2. Upload/push the **entire project** to GitHub (include `docs/`; skip `node_modules`).
+3. Repo **Settings → Pages** → Deploy from branch → `main` → **`/` (root)** or **`/docs`** → Save.
+4. Open `https://<you>.github.io/Onboarded/`.
 
-1. Upload/push this entire repo to GitHub (include `docs/`; skip `node_modules`).
-2. Repo **Settings → Pages**.
-3. **Source:** Deploy from a branch.
-4. **Branch:** `main` (or `master`) → folder **`/docs`** → **Save**.
-5. Wait a minute, then open `https://<you>.github.io/Onboarded/`.
+The root `index.html` is a tiny redirect into `docs/` (the real built app). That way even if Pages is set to repo root, you will not get the blank `/src/main.tsx` error.
 
-That is the only Pages setting you need. Do **not** set Pages to `/` (root) — the root `index.html` is for local Vite development and will show a blank page on GitHub.
+Local development uses `index.dev.html` via `npm run dev` — do not replace the redirect `index.html` with the Vite entry.
 
 ### After you change the app later
 
@@ -105,11 +104,9 @@ That is the only Pages setting you need. Do **not** set Pages to `/` (root) — 
 npm run build
 ```
 
-Commit the updated `docs/` folder (and your source changes), then upload/push again.
+Commit/upload the updated `docs/` folder with your source changes.
 
-Routing uses `HashRouter`, so deep links work on GitHub Pages.
-
-Site URL shape: `https://<user>.github.io/Onboarded/`
+Routing uses `HashRouter`. Site URL: `https://<user>.github.io/Onboarded/`
 
 ## Architecture
 
