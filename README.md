@@ -87,21 +87,29 @@ Then rebuild and redeploy the site.
 
 > All reads and writes go through Apps Script. Do not expose or edit the Sheet from the browser.
 
-## Deploy to GitHub Pages
+## Deploy to GitHub Pages (first time)
+
+The live site is the pre-built **`docs/`** folder (created by `npm run build`). Upload the **whole project** to GitHub, then point Pages at that folder:
+
+1. Upload/push this entire repo to GitHub (include `docs/`; skip `node_modules`).
+2. Repo **Settings → Pages**.
+3. **Source:** Deploy from a branch.
+4. **Branch:** `main` (or `master`) → folder **`/docs`** → **Save**.
+5. Wait a minute, then open `https://<you>.github.io/Onboarded/`.
+
+That is the only Pages setting you need. Do **not** set Pages to `/` (root) — the root `index.html` is for local Vite development and will show a blank page on GitHub.
+
+### After you change the app later
 
 ```bash
-npm run deploy
+npm run build
 ```
 
-This publishes `dist/` via `gh-pages`.
+Commit the updated `docs/` folder (and your source changes), then upload/push again.
 
-Then enable Pages on the `gh-pages` branch in the repo settings.
+Routing uses `HashRouter`, so deep links work on GitHub Pages.
 
-Routing uses `HashRouter`, so deep links work without special GitHub Pages rewrite rules.
-
-Site URL shape:
-
-`https://<user>.github.io/<repo>/`
+Site URL shape: `https://<user>.github.io/Onboarded/`
 
 ## Architecture
 
@@ -140,9 +148,9 @@ apps-script/    # Google Apps Script source (copy into the editor)
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Local development |
-| `npm run build` | Production build |
+| `npm run build` | Production build + refresh `docs/` for GitHub Pages |
 | `npm run preview` | Preview production build |
-| `npm run deploy` | Build + publish to GitHub Pages |
+| `npm run deploy` | Build + publish `docs/` via gh-pages (optional) |
 
 ## Notes
 
