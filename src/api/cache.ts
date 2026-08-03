@@ -2,7 +2,7 @@
 
 const MEMORY = new Map<string, { at: number; data: unknown }>();
 const STORAGE_PREFIX = 'bgc_cache:';
-const DEFAULT_TTL_MS = 90_000; // 90s — Apps Script is slow; reuse across page switches
+const DEFAULT_TTL_MS = 90_000; // 90s — reuse sheet-derived reads across page switches
 
 function storageKey(key: string) {
   return STORAGE_PREFIX + key;

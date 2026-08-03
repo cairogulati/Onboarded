@@ -44,7 +44,7 @@ export function Layout() {
               <Dices className="h-5 w-5" />
             </span>
             <span className="truncate font-display text-base font-bold tracking-tight text-felt sm:text-lg">
-              Board Game Club
+              OnBoard&apos;ed - Noida
             </span>
           </Link>
 
@@ -176,7 +176,7 @@ export function Layout() {
       <footer className="border-t border-felt/15 bg-[#dfe7ee]/70 py-6 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-center text-xs text-ink-soft sm:flex-row sm:text-left sm:px-6">
           <p>
-            <span className="font-display font-semibold text-felt">Board Game Club</span>
+            <span className="font-display font-semibold text-felt">OnBoard&apos;ed - Noida</span>
             {' · '}Seasonal XP & redemption tracker
           </p>
           <p>

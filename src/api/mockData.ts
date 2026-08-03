@@ -196,7 +196,7 @@ let activity: ActivityItem[] = [
 ];
 
 let settings: ClubSettings = {
-  clubName: 'Board Game Club',
+  clubName: "OnBoard'ed - Noida",
   xpRates: { ...DEFAULT_XP_RATES },
   redemptionRate: 0.25,
   currentSeasonId: 's1',

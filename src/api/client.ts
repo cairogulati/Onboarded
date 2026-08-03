@@ -5,18 +5,17 @@ import type {
   Difficulty,
   Game,
   GameResult,
-  LeaderboardEntry,
   Meetup,
   Player,
   RecordResultPayload,
   RedeemXpPayload,
   Season,
-  Achievement,
-  Title,
   XpRedemption,
 } from '../types';
 import { mockApi } from './mockData';
 import { cacheGet, cacheGetStale, cacheInvalidateAll, cacheSet, makeCacheKey } from './cache';
+import { hasCsvReadConfig, invalidateSheetTables, prefetchSheetTables } from './sheetTables';
+import { sheetApi } from './sheetReads';
 
 const TOKEN_KEY = 'bgc_admin_token';
 const inFlight = new Map<string, Promise<unknown>>();
@@ -32,7 +31,11 @@ function getApiUrl(): string | undefined {
 function useMock(): boolean {
   if (import.meta.env.VITE_USE_MOCK === 'true') return true;
   if (typeof window !== 'undefined' && window.__BGC_USE_MOCK__ === true) return true;
-  return !getApiUrl();
+  return !getApiUrl() && !hasCsvReadConfig();
+}
+
+function useCsvReads(): boolean {
+  return !useMock() && hasCsvReadConfig();
 }
 
 export function getAdminToken(): string | null {
@@ -42,6 +45,11 @@ export function getAdminToken(): string | null {
 export function setAdminToken(token: string | null) {
   if (token) sessionStorage.setItem(TOKEN_KEY, token);
   else sessionStorage.removeItem(TOKEN_KEY);
+}
+
+function invalidateReads() {
+  invalidateSheetTables();
+  cacheInvalidateAll();
 }
 
 async function callScript<T>(action: string, payload: Record<string, unknown> = {}, auth = false): Promise<T> {
@@ -66,7 +74,7 @@ async function callScript<T>(action: string, payload: Record<string, unknown> = 
   if (!res.ok) throw new Error(`API error (${res.status})`);
   const json = (await res.json()) as ApiResponse<T>;
   if (!json.ok) throw new Error(json.error || 'Request failed');
-  cacheInvalidateAll();
+  invalidateReads();
   return json.data as T;
 }
 
@@ -84,7 +92,13 @@ async function fetchScriptFresh<T>(action: string, params: Record<string, string
   return json.data as T;
 }
 
-async function getScript<T>(action: string, params: Record<string, string> = {}): Promise<T> {
+type ReadLoader<T> = () => Promise<T>;
+
+async function getCachedRead<T>(
+  action: string,
+  params: Record<string, string>,
+  loader: ReadLoader<T>,
+): Promise<T> {
   const key = makeCacheKey(action, params);
   const hit = cacheGet<T>(key);
   if (hit !== undefined) return hit;
@@ -92,7 +106,7 @@ async function getScript<T>(action: string, params: Record<string, string> = {})
   const existing = inFlight.get(key) as Promise<T> | undefined;
   if (existing) return existing;
 
-  const request = fetchScriptFresh<T>(action, params)
+  const request = loader()
     .then((data) => {
       cacheSet(key, data);
       return data;
@@ -105,12 +119,50 @@ async function getScript<T>(action: string, params: Record<string, string> = {})
   return request;
 }
 
-/** Prefetch a read into cache (nav hover / idle). */
+async function getRead<T>(
+  action: string,
+  params: Record<string, string> = {},
+  csvLoader?: ReadLoader<T>,
+): Promise<T> {
+  if (useCsvReads() && csvLoader) {
+    return getCachedRead(action, params, csvLoader);
+  }
+  return getCachedRead(action, params, () => fetchScriptFresh<T>(action, params));
+}
+
+/** Prefetch reads into cache (nav hover / idle). */
 export function prefetchScript(action: string, params: Record<string, string> = {}) {
   if (useMock()) return;
+  if (useCsvReads()) {
+    prefetchSheetTables();
+    // Warm the computed view for the hovered route
+    void apiReadWarm(action, params);
+    return;
+  }
   const key = makeCacheKey(action, params);
   if (cacheGet(key) !== undefined) return;
-  void getScript(action, params).catch(() => undefined);
+  void getRead(action, params).catch(() => undefined);
+}
+
+function apiReadWarm(action: string, params: Record<string, string>) {
+  switch (action) {
+    case 'dashboard':
+      return api.getDashboard();
+    case 'players':
+      return api.getPlayers();
+    case 'games':
+      return api.getGames();
+    case 'leaderboard':
+      return api.getLeaderboard(params.seasonId);
+    case 'rewards':
+      return api.getRewards();
+    case 'settings':
+      return api.getSettings();
+    case 'meetups':
+      return api.getMeetups();
+    default:
+      return Promise.resolve();
+  }
 }
 
 export function peekCachedScript<T>(action: string, params: Record<string, string> = {}) {
@@ -124,67 +176,51 @@ export const api = {
 
   async getDashboard(): Promise<DashboardData> {
     if (useMock()) return mockApi.getDashboard();
-    return getScript<DashboardData>('dashboard');
+    return getRead('dashboard', {}, () => sheetApi.getDashboard());
   },
 
   async getPlayers(): Promise<Player[]> {
     if (useMock()) return mockApi.getPlayers();
-    return getScript<Player[]>('players');
+    return getRead('players', {}, () => sheetApi.getPlayers());
   },
 
   async getPlayer(id: string) {
     if (useMock()) return mockApi.getPlayer(id);
-    return getScript<{
-      player: Player;
-      results: GameResult[];
-      redemptions: XpRedemption[];
-      activity: import('../types').ActivityItem[];
-    }>('player', { id });
+    return getRead('player', { id }, () => sheetApi.getPlayer(id));
   },
 
   async getGames(): Promise<Game[]> {
     if (useMock()) return mockApi.getGames();
-    return getScript<Game[]>('games');
+    return getRead('games', {}, () => sheetApi.getGames());
   },
 
   async getMeetups(): Promise<Meetup[]> {
     if (useMock()) return mockApi.getMeetups();
-    return getScript<Meetup[]>('meetups');
+    return getRead('meetups', {}, () => sheetApi.getMeetups());
   },
 
   async getMeetup(id: string) {
     if (useMock()) return mockApi.getMeetup(id);
-    return getScript<{ meetup: Meetup; results: GameResult[] }>('meetup', { id });
+    return getRead('meetup', { id }, () => sheetApi.getMeetup(id));
   },
 
   async getLeaderboard(seasonId?: string) {
     if (useMock()) return mockApi.getLeaderboard(seasonId);
-    return getScript<{
-      season: Season | null;
-      seasons: Season[];
-      entries: LeaderboardEntry[];
-    }>('leaderboard', seasonId ? { seasonId } : {});
+    return getRead(
+      'leaderboard',
+      seasonId ? { seasonId } : {},
+      () => sheetApi.getLeaderboard(seasonId),
+    );
   },
 
   async getRewards() {
     if (useMock()) return mockApi.getRewards();
-    return getScript<{
-      titles: Title[];
-      achievements: Achievement[];
-      redemptions: XpRedemption[];
-      settings: ClubSettings;
-      players: Pick<Player, 'id' | 'name' | 'avatarColor' | 'spendableXp' | 'lifetimeXp' | 'titles' | 'achievements'>[];
-    }>('rewards');
+    return getRead('rewards', {}, () => sheetApi.getRewards());
   },
 
   async getSettings() {
     if (useMock()) return mockApi.getSettings();
-    return getScript<{
-      settings: ClubSettings;
-      seasons: Season[];
-      titles: Title[];
-      achievements: Achievement[];
-    }>('settings');
+    return getRead('settings', {}, () => sheetApi.getSettings());
   },
 
   async login(password: string) {
@@ -200,7 +236,7 @@ export const api = {
 
   logout() {
     setAdminToken(null);
-    cacheInvalidateAll();
+    invalidateReads();
   },
 
   async addPlayer(name: string, email?: string) {

@@ -1,8 +1,8 @@
 # Board Game Club Management System
 
-Modern, mobile-first club tracker for seasonal leaderboards, XP, meetups, and rewards. Built with **React + Vite + Tailwind CSS**, hosted on **GitHub Pages**, with **Google Sheets** as the database and **Google Apps Script** as the only API layer.
+Modern, mobile-first club tracker for seasonal leaderboards, XP, meetups, and rewards. Built with **React + Vite + Tailwind CSS**, hosted on **GitHub Pages**, with **Google Sheets** as the database.
 
-The site is publicly viewable. Write operations (record results, add players, redeem XP, settings) require admin authentication. The frontend never edits Sheets directly.
+The site is publicly viewable via **published Sheet CSVs** (fast reads). Write operations (record results, add players, redeem XP, settings) go through **Google Apps Script** with admin authentication.
 
 ## Features
 
@@ -77,15 +77,26 @@ Open the local URL, explore public pages, then sign in at **Admin** with passwor
 
 Re-deploy (New version) whenever you change Apps Script code.
 
-### 5. Point the frontend at the API
+### 5. Publish the spreadsheet (public reads)
+
+1. Open the club Google Sheet → **Share** → **Anyone with the link** → **Viewer**.
+2. **File → Share → Publish to web** → Entire document → **Publish**.
+3. Copy the published link (`…/spreadsheets/d/e/2PACX-…/pubhtml`).
+4. Click each sheet tab and note the `#gid=` from the browser URL.
+
+### 6. Point the frontend at Sheets + Apps Script
+
 Edit `public/config.js` and set:
 
-- `window.__BGC_APPS_SCRIPT_URL__` to your deployed Apps Script Web App URL (`.../exec`)
+- `window.__BGC_APPS_SCRIPT_URL__` — Apps Script Web App URL (`.../exec`) for **admin writes / login only**
+- `window.__BGC_SHEETS_PUBLISH_ID__` — the `2PACX-…` segment from the publish link
+- `window.__BGC_SHEET_GIDS__` — gid for each tab (`Players`, `Games`, …)
 - `window.__BGC_USE_MOCK__ = false`
 
 Then rebuild and redeploy the site.
 
-> All reads and writes go through Apps Script. Do not expose or edit the Sheet from the browser.
+> Until publish ID + gids are filled in, the app falls back to Apps Script for reads.
+> Publishing makes sheet data world-readable — avoid putting secrets in the sheet. Player emails are omitted from the public UI.
 
 ## Deploy to GitHub Pages (first time)
 
@@ -111,17 +122,15 @@ Routing uses `HashRouter`. Site URL: `https://<user>.github.io/Onboarded/`
 ## Architecture
 
 ```
-Frontend (React) ──fetch──► Apps Script Web App ──► Google Sheets
-     │                              │
-  public reads                 validation,
-  admin token writes           XP math, titles,
-                               achievements, integrity
+Frontend (React) ──CSV──► Published Google Sheets   (public reads)
+                 ──POST──► Apps Script Web App ──► Sheets  (admin writes)
 ```
 
 | Layer | Responsibility |
 |-------|----------------|
-| React app | UI, routing, admin session (token in `sessionStorage`) |
-| Apps Script | Auth, business rules, sheet I/O, activity log |
+| React app | UI, CSV joins (leaderboard, favorites, …), admin session |
+| Published CSVs | Fast public reads |
+| Apps Script | Auth, validation, XP math, titles/achievements, writes |
 | Google Sheets | Single source of truth |
 
 ### Sheet tabs
@@ -132,7 +141,7 @@ Players, Games, Meetups, Results, ResultPlayers, XPRedemptions, Titles, PlayerTi
 
 ```
 src/
-  api/          # Apps Script client + mock backend
+  api/          # CSV sheet reads + Apps Script writes + mock backend
   components/   # Shared UI (avatar, XP bar, searchable selects, …)
   contexts/     # Admin auth
   pages/        # Home, Leaderboard, Players, Meetups, Rewards, Admin
