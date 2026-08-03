@@ -45,7 +45,7 @@ function setupSpreadsheet() {
   var seasonId = 's1';
   sheet_('Seasons').appendRow([seasonId, 'Summer 2026', '2026-06-01', '2026-08-31', true]);
 
-  setSetting_('clubName', 'Board Game Club');
+  setSetting_('clubName', "OnBoard'ed - Noida");
   setSetting_('xpRates', DEFAULT_XP_RATES);
   // 1 XP = 0.25 Rs (meetup discount currency)
   setSetting_('redemptionRate', 0.25);

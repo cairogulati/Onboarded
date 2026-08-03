@@ -4,7 +4,7 @@
 
 function getClubSettings_() {
   return {
-    clubName: getSetting_('clubName', 'Board Game Club'),
+    clubName: getSetting_('clubName', "OnBoard'ed - Noida"),
     xpRates: getSetting_('xpRates', DEFAULT_XP_RATES),
     redemptionRate: num_(getSetting_('redemptionRate', 0.25)),
     currentSeasonId: getSetting_('currentSeasonId', ''),

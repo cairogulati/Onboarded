@@ -25,7 +25,7 @@ function login_(password) {
   PropertiesService.getScriptProperties().setProperty(key, new Date().toISOString());
   return {
     token: token,
-    clubName: getSetting_('clubName', 'Board Game Club'),
+    clubName: getSetting_('clubName', "OnBoard'ed - Noida"),
   };
 }
 
