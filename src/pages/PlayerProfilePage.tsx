@@ -70,9 +70,9 @@ export function PlayerProfilePage() {
               <Gift className="h-5 w-5" />
             </div>
             <div>
-              <p className="font-display text-sm font-bold text-ink">Redeemable at club nights</p>
+              <p className="font-display text-sm font-bold text-ink">Meetup discount only</p>
               <p className="mt-1 text-sm text-ink-soft">
-                Spendable XP buys a meetup discount (venue, snacks, etc.) at{' '}
+                Spendable XP is only redeemable for a meetup discount at{' '}
                 <span className="font-semibold text-ink">Rs {rate.toFixed(2)} per XP</span>.
               </p>
             </div>

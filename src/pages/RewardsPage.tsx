@@ -22,8 +22,8 @@ export function RewardsPage() {
       <div className="animate-fade-up">
         <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Rewards</h1>
         <p className="mt-2 max-w-xl text-ink-soft">
-          Earn lifetime XP from every game. Spend spendable XP for club-night discounts — lifetime totals never drop.
-          See exact XP values on the{' '}
+          Earn lifetime XP from every game. Spendable XP is only redeemable for a meetup discount —
+          lifetime totals never drop. See exact XP values on the{' '}
           <Link to="/games" className="font-semibold text-felt hover:underline">
             Games
           </Link>{' '}
@@ -39,9 +39,9 @@ export function RewardsPage() {
           <div className="min-w-0 flex-1">
             <h2 className="font-display text-xl font-bold">What you can redeem XP for</h2>
             <p className="mt-2 max-w-2xl text-sm text-leaf/90">
-              Spendable XP converts to a <strong className="text-gold-soft">club-night discount</strong> —
-              use it toward venue fees, snacks, or other meetup costs. Ask an organizer at the next
-              session; they log the redemption for you.
+              Spendable XP is only redeemable for a{' '}
+              <strong className="text-gold-soft">meetup discount</strong>. Ask an organizer at the
+              next session; they log the redemption for you.
             </p>
             <p className="mt-3 text-sm font-semibold text-gold-soft">
               Rate: Rs {rsPerXp.toFixed(2)} per XP
@@ -56,11 +56,11 @@ export function RewardsPage() {
           <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4">
             <div className="flex items-center gap-2 text-gold-soft">
               <Percent className="h-4 w-4" />
-              <h3 className="font-display text-sm font-bold">Club-night discount</h3>
+              <h3 className="font-display text-sm font-bold">Meetup discount</h3>
             </div>
             <p className="mt-2 text-sm text-leaf/85">
               Any amount of spendable XP can be redeemed. The value is applied as rupees off your
-              share of that night’s costs.
+              meetup fee — nothing else.
             </p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4">
